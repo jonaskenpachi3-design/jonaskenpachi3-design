@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Gera o cartão SVG animado de contribuições mensal, no mesmo visual do perfil."""
+"""Gera o cartão SVG animado (neon/cyberpunk) de contribuições do mês atual."""
 import calendar as pycal
 import datetime as dt
 import json
+import math
 import os
 import urllib.request
 from pathlib import Path
 
 LOGIN = "jonaskenpachi3-design"
 OUTPUT = Path("assets/contributions.svg")
-PALETTE = ["#263943", "#315c59", "#397f78", "#4bb29e", "#6ee7c8"]
 WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
 
 QUERY = """
@@ -26,20 +26,20 @@ query($login:String!, $from:DateTime!, $to:DateTime!) {
 """
 
 CSS = """
-.f{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+.m{font-family:'JetBrains Mono','Fira Code',Consolas,Menlo,'DejaVu Sans Mono',monospace}
 .fb{transform-box:fill-box}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
-@keyframes now{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes sweep{0%{transform:translateX(0) skewX(-18deg)}40%,100%{transform:translateX(1500px) skewX(-18deg)}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes beat{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(840px)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.2}}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .fade{animation:fade 1s ease both}
-.cell{transform-origin:center;animation:pop .55s cubic-bezier(.2,.7,.2,1) both}
-.now{transform-origin:center;animation:now 2.2s ease-out 1.6s infinite}
-.rule{transform-origin:0 50%;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) .1s both}
-.sheen{animation:sweep 10s ease-in-out 3s infinite}
+.bar{transform-origin:50% 100%;animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+.today{animation:beat 1.6s ease-in-out infinite}
+.scan{animation:scan 6s linear 2s infinite}
+.dot{animation:blink 1.2s step-end infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 """
 
@@ -87,63 +87,71 @@ def build_svg(calendar, today):
         streak += 1
         cursor -= dt.timedelta(days=1)
 
-    # Faixa horizontal com um bloco por dia do mês (dias futuros aparecem apagados).
-    cells = []
+    # Gráfico de barras (equalizador): uma barra por dia do mês, altura em escala de raiz quadrada.
+    peak = max(by_date.values(), default=0)
+    base_y, max_h, bar_w, step, x0 = 236, 118, 18, 26, 392
+    bars, labels = [], []
     for index in range(days_in_month):
         date = month_start + dt.timedelta(days=index)
-        x, y = 44 + index * 36, 153
+        x = x0 + index * step
+        day_no = index + 1
+        if day_no == 1 or day_no % 5 == 0 or day_no == days_in_month:
+            labels.append(f'<text x="{x + bar_w / 2}" y="256" text-anchor="middle" fill="#8d7fb5" font-size="10">{day_no:02d}</text>')
         if date > today:
-            cells.append(
-                f'<rect x="{x}" y="{y}" width="22" height="22" rx="4" fill="none" '
-                f'stroke="#2c434c" stroke-dasharray="3 3" opacity=".7">'
-                f'<title>{date.isoformat()}</title></rect>'
+            bars.append(
+                f'<rect x="{x}" y="{base_y - 4}" width="{bar_w}" height="4" rx="2" fill="none" '
+                f'stroke="#33276b" stroke-dasharray="2 2"><title>{date.isoformat()}</title></rect>'
             )
             continue
         count = by_date.get(date.isoformat(), 0)
-        level = 0 if count == 0 else 1 if count <= 2 else 2 if count <= 5 else 3 if count <= 9 else 4
-        delay = 0.5 + index * 0.035
-        cells.append(
-            f'<rect class="cell fb" style="animation-delay:{delay:.2f}s" x="{x}" y="{y}" '
-            f'width="22" height="22" rx="4" fill="{PALETTE[level]}">'
+        delay = 0.4 + index * 0.04
+        if count == 0:
+            bars.append(
+                f'<rect class="bar fb" style="animation-delay:{delay:.2f}s" x="{x}" y="{base_y - 4}" '
+                f'width="{bar_w}" height="4" rx="2" fill="#2a2250"><title>{date.isoformat()}: 0 contribuições</title></rect>'
+            )
+            continue
+        h = 14 + (max_h - 14) * math.sqrt(count / peak)
+        cls = "bar fb" + (" today" if date == today else "")
+        bars.append(
+            f'<rect class="{cls}" style="animation-delay:{delay:.2f}s" x="{x}" y="{base_y - h:.1f}" '
+            f'width="{bar_w}" height="{h:.1f}" rx="4" fill="url(#bar)">'
             f'<title>{date.isoformat()}: {count} contribuições</title></rect>'
         )
-        if date == today:
-            cells.append(
-                f'<rect class="now fb" x="{x}" y="{y}" width="22" height="22" rx="4" '
-                f'fill="none" stroke="#6ee7c8" stroke-width="1.5"/>'
-            )
-    grid = "".join(cells)
+    chart = "".join(bars)
+    ticks = "".join(labels)
     month_label = today.strftime("%m / %Y")
     total = calendar["totalContributions"]
-    legend = "".join(
-        f'<rect x="{52 + i * 20}" y="0" width="13" height="13" rx="3" fill="{color}"/>'
-        for i, color in enumerate(PALETTE)
-    )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-labelledby="t d">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290" role="img" aria-labelledby="t d">
 <title id="t">Atividade no GitHub — {month_label}</title>
 <desc id="d">{total} contribuições no mês, {active_days} dias ativos e sequência corrente de {streak} dias.</desc>
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14232c"/><stop offset="1" stop-color="#112029"/></linearGradient>
-<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6ee7c8"/><stop offset="1" stop-color="#67b9d0"/></linearGradient>
-<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="card"><rect x="3" y="3" width="1194" height="254" rx="16"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a0616"/><stop offset="1" stop-color="#12082a"/></linearGradient>
+<linearGradient id="neon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00f0ff"/><stop offset=".55" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff2bd6"/><stop offset="1" stop-color="#00f0ff"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00f0ff" stop-opacity="0"/><stop offset=".5" stop-color="#00f0ff" stop-opacity=".14"/><stop offset="1" stop-color="#00f0ff" stop-opacity="0"/></linearGradient>
+<clipPath id="chartClip"><rect x="380" y="70" width="790" height="196"/></clipPath>
 </defs>
 <style>{CSS}</style>
-<rect x="3" y="3" width="1194" height="254" rx="16" fill="url(#bg)"/>
-<g clip-path="url(#card)"><rect class="sheen" x="-240" y="0" width="200" height="260" fill="url(#sheen)"/></g>
-<rect x="3" y="3" width="1194" height="254" rx="16" fill="none" stroke="#344d56" stroke-width="1.5"/>
-<g class="f">
-<text class="fade" x="34" y="43" fill="#e7f0ed" font-size="17" font-weight="700" letter-spacing="2">ATIVIDADE NO GITHUB</text>
-<text class="fade" x="1166" y="42" text-anchor="end" fill="#83a2a5" font-size="12">{month_label}</text>
-<rect class="rule fb" x="34" y="57.5" width="1132" height="1" fill="#344d56"/>
-<g class="up" style="animation-delay:.3s"><text x="36" y="103" fill="#6ee7c8" font-size="31" font-weight="700">{total}</text><text x="36" y="124" fill="#83a2a5" font-size="12" letter-spacing=".6">CONTRIBUIÇÕES</text></g>
-<g class="up" style="animation-delay:.4s"><text x="270" y="103" fill="#e7f0ed" font-size="31" font-weight="700">{active_days}</text><text x="270" y="124" fill="#83a2a5" font-size="12" letter-spacing=".6">DIAS ATIVOS</text></g>
-<g class="up" style="animation-delay:.5s"><text x="490" y="103" fill="#e7f0ed" font-size="31" font-weight="700">{streak}</text><text x="490" y="124" fill="#83a2a5" font-size="12" letter-spacing=".6">DIAS DE SEQUÊNCIA*</text></g>
-<g class="up" style="animation-delay:.6s"><text x="760" y="103" fill="#e7f0ed" font-size="25" font-weight="700">{best_day}</text><text x="760" y="124" fill="#83a2a5" font-size="12" letter-spacing=".6">DIA MAIS ATIVO</text></g>
-{grid}
-<text class="fade" style="animation-delay:1.2s" x="44" y="220" fill="#83a2a5" font-size="11">* Sequência contabilizada dentro do mês atual.</text>
-<g class="fade" style="animation-delay:1.2s" transform="translate(900 207)"><text x="0" y="10" fill="#83a2a5" font-size="11">MENOS</text>{legend}<text x="153" y="10" fill="#83a2a5" font-size="11">MAIS</text></g>
+<rect x="3" y="3" width="1194" height="284" rx="18" fill="url(#bg)"/>
+<rect x="3" y="3" width="1194" height="2" rx="1" fill="url(#neon)"/>
+<rect x="3" y="3" width="1194" height="284" rx="18" fill="none" stroke="#2a1a55" stroke-width="1.5"/>
+<g class="m">
+<g class="fade"><circle class="dot" cx="40" cy="42" r="5" fill="#ff2bd6"/>
+<text x="56" y="47" fill="#f4eaff" font-size="17" font-weight="700" letter-spacing="1.5">ATIVIDADE_NO_GITHUB</text>
+<text x="1166" y="46" text-anchor="end" fill="#8d7fb5" font-size="12" letter-spacing="1.5">{month_label}</text></g>
+<rect x="34" y="62" width="1132" height="1" fill="#2a1a55"/>
+<g class="up" style="animation-delay:.3s"><text x="38" y="120" fill="#00f0ff" font-size="42" font-weight="700">{total}</text><text x="38" y="142" fill="#8d7fb5" font-size="11" letter-spacing="1.5">CONTRIBUIÇÕES</text></g>
+<g class="up" style="animation-delay:.4s"><text x="208" y="120" fill="#f4eaff" font-size="42" font-weight="700">{active_days}</text><text x="208" y="142" fill="#8d7fb5" font-size="11" letter-spacing="1.5">DIAS ATIVOS</text></g>
+<g class="up" style="animation-delay:.5s"><text x="38" y="205" fill="#ff7ad9" font-size="42" font-weight="700">{streak}</text><text x="38" y="227" fill="#8d7fb5" font-size="11" letter-spacing="1.5">DIAS DE SEQUÊNCIA*</text></g>
+<g class="up" style="animation-delay:.6s"><text x="208" y="205" fill="#f4eaff" font-size="28" font-weight="700">{best_day}</text><text x="208" y="227" fill="#8d7fb5" font-size="11" letter-spacing="1.5">DIA MAIS ATIVO</text></g>
+<text class="fade" style="animation-delay:1.2s" x="38" y="270" fill="#6f6394" font-size="10">* Sequência contabilizada dentro do mês atual.</text>
+<path d="M360 80V250" stroke="#2a1a55"/>
+<path d="M386 {base_y - max_h}H1170M386 {base_y - max_h // 2}H1170" stroke="#2a2250" stroke-dasharray="3 6"/>
+<path d="M386 {base_y}H1170" stroke="#3a2a7a"/>
+<g clip-path="url(#chartClip)">{chart}<rect class="scan" x="-80" y="70" width="80" height="196" fill="url(#beam)"/></g>
+<g class="fade" style="animation-delay:1.2s">{ticks}</g>
 </g>
 </svg>
 """
