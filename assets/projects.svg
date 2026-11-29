@@ -1,8 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="316" viewBox="0 0 1200 316" role="img" aria-labelledby="t d">
-<title id="t">Projetos em destaque</title><desc id="d">Orvix, Nexora e Weatherly.</desc>
-<text x="8" y="28" fill="#e7f0ed" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="1.8">PROJETOS EM DESTAQUE</text><text x="1192" y="27" text-anchor="end" fill="#83a2a5" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.5">SELECTED WORK / 2026</text><path d="M8 44H1192" stroke="#304650"/>
-<g font-family="Arial,sans-serif">
-<rect x="8" y="66" width="378" height="238" rx="16" fill="#192832" stroke="#3b5660" stroke-width="1.5"/><path d="M24 67H370" stroke="#6ee7c8" stroke-width="4" stroke-linecap="round"/><text x="32" y="105" fill="#7fa4a5" font-size="12" font-weight="700" letter-spacing="1.2">01  /  FINTECH</text><text x="32" y="154" fill="#f1f6f4" font-size="32" font-weight="700">Orvix</text><text x="32" y="185" fill="#c0d0d0" font-size="16">Plataforma de inteligência financeira</text><text x="32" y="209" fill="#c0d0d0" font-size="16">com dashboard, metas e insights.</text><path d="M32 244H350" stroke="#344d56"/><text x="32" y="277" fill="#8fb6ad" font-size="12" font-weight="700" letter-spacing=".7">ANGULAR · NODE.JS · POSTGRESQL</text><text x="350" y="277" text-anchor="end" fill="#6ee7c8" font-size="13">01</text>
-<rect x="411" y="66" width="378" height="238" rx="16" fill="#192832" stroke="#3b5660" stroke-width="1.5"/><path d="M427 67H773" stroke="#70c6d5" stroke-width="4" stroke-linecap="round"/><text x="435" y="105" fill="#7fa4a5" font-size="12" font-weight="700" letter-spacing="1.2">02  /  PRODUTIVIDADE</text><text x="435" y="154" fill="#f1f6f4" font-size="32" font-weight="700">Nexora</text><text x="435" y="185" fill="#c0d0d0" font-size="16">Sistema full stack de gerenciamento</text><text x="435" y="209" fill="#c0d0d0" font-size="16">de tarefas, prioridades e prazos.</text><path d="M435 244H757" stroke="#344d56"/><text x="435" y="277" fill="#8fb6ad" font-size="12" font-weight="700" letter-spacing=".7">NODE.JS · EXPRESS · POSTGRESQL</text><text x="757" y="277" text-anchor="end" fill="#70c6d5" font-size="13">02</text>
-<rect x="814" y="66" width="378" height="238" rx="16" fill="#192832" stroke="#3b5660" stroke-width="1.5"/><path d="M830 67H1176" stroke="#9bb8a5" stroke-width="4" stroke-linecap="round"/><text x="838" y="105" fill="#7fa4a5" font-size="12" font-weight="700" letter-spacing="1.2">03  /  CLIMA &amp; DADOS</text><text x="838" y="154" fill="#f1f6f4" font-size="32" font-weight="700">Weatherly</text><text x="838" y="185" fill="#c0d0d0" font-size="16">Dashboard meteorológico com dados</text><text x="838" y="209" fill="#c0d0d0" font-size="16">em tempo real e previsão de 5 dias.</text><path d="M838 244H1160" stroke="#344d56"/><text x="838" y="277" fill="#8fb6ad" font-size="12" font-weight="700" letter-spacing=".7">HTML · CSS · JAVASCRIPT</text><text x="1160" y="277" text-anchor="end" fill="#9bb8a5" font-size="13">03</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="372" viewBox="0 0 1200 372" role="img" aria-labelledby="t d">
+<title id="t">Projetos em destaque</title>
+<desc id="d">Orvix, Nexora e Weatherly.</desc>
+<defs>
+  <linearGradient id="cardbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#120a26"/><stop offset="1" stop-color="#0c0719"/></linearGradient>
+  <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00f0ff"/><stop offset=".55" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient>
+  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+  <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#8b5cff" opacity=".18"/></pattern>
+</defs>
+<style>
+  .m{font-family:'JetBrains Mono','Fira Code',Consolas,Menlo,'DejaVu Sans Mono',monospace}
+  .s{font-family:'Segoe UI',-apple-system,Helvetica,Arial,sans-serif}
+  .fb{transform-box:fill-box}
+  @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes chase{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes draw{0%{stroke-dashoffset:1}55%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:.2}}
+  @keyframes blip{0%,45%{opacity:0;transform:scale(.2)}55%{opacity:1;transform:scale(1.3)}62%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.2}}
+  .card{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+  .run{stroke-dasharray:.16 .84;animation:chase 5s linear infinite}
+  .halo{animation:pulse 4s ease-in-out infinite}
+  .spark{stroke-dasharray:1;animation:draw 5s ease-in-out infinite}
+  .blip{transform-origin:center;animation:blip 5s ease-in-out infinite}
+  .dot{animation:blink 1.4s step-end infinite}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<rect x="0" y="0" width="1200" height="372" rx="18" fill="#0a0616"/>
+<g class="m" style="animation:fade 1s ease both">
+  <text x="8" y="28" fill="#f4eaff" font-size="19" font-weight="700" letter-spacing="1.5"><tspan fill="#ff2bd6">//</tspan> PROJETOS_EM_DESTAQUE</text>
+  <text x="1192" y="27" text-anchor="end" fill="#8d7fb5" font-size="12" letter-spacing="1.5">SELECTED_WORK / 2026</text>
+  <rect x="8" y="42" width="1184" height="2" fill="url(#neon)" opacity=".7"/>
+</g>
+
+<!-- ============ 01 ORVIX (destaque) ============ -->
+<g class="card" style="animation-delay:.2s">
+  <rect x="8" y="64" width="576" height="300" rx="16" fill="url(#cardbg)"/>
+  <rect x="8" y="64" width="576" height="300" rx="16" fill="url(#dots)"/>
+  <rect class="halo" x="8" y="64" width="576" height="300" rx="16" fill="none" stroke="#00f0ff" stroke-width="3" filter="url(#glow)" opacity=".4"/>
+  <rect x="8" y="64" width="576" height="300" rx="16" fill="none" stroke="#1f3a5c" stroke-width="1.5"/>
+  <rect class="run" pathLength="1" x="8" y="64" width="576" height="300" rx="16" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <g class="m"><text x="36" y="106" fill="#00f0ff" font-size="13" font-weight="700" letter-spacing="2">01 // FINTECH</text>
+  <circle class="dot" cx="548" cy="102" r="4.5" fill="#00f0ff"/><text x="536" y="106" text-anchor="end" fill="#8d7fb5" font-size="11" letter-spacing="1.5">LIVE</text></g>
+
+  <text class="s" x="36" y="172" fill="#f7f0ff" font-size="58" font-weight="800" letter-spacing="-1.5">Orvix</text>
+  <g class="s" fill="#b9acd6" font-size="17"><text x="36" y="212">Plataforma de inteligência financeira</text><text x="36" y="237">com dashboard, metas e insights.</text></g>
+
+  <!-- sparkline -->
+  <g transform="translate(330 96)">
+    <path d="M0 74H220M0 44H220M0 14H220" stroke="#2a2250" stroke-dasharray="3 5"/>
+    <path class="spark" pathLength="1" d="M0 70L32 58L62 64L96 36L128 44L162 18L196 26L220 4" fill="none" stroke="#00f0ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="blip" cx="220" cy="4" r="5.5" fill="#ff2bd6"/>
+  </g>
+
+  <path d="M36 276H556" stroke="#2a2250"/>
+  <g class="m" font-size="12" font-weight="700" letter-spacing="1">
+    <rect x="36" y="296" width="92" height="30" rx="15" fill="none" stroke="#00f0ff" stroke-opacity=".7"/><text x="82" y="315" text-anchor="middle" fill="#00f0ff">ANGULAR</text>
+    <rect x="138" y="296" width="92" height="30" rx="15" fill="none" stroke="#8b5cff" stroke-opacity=".8"/><text x="184" y="315" text-anchor="middle" fill="#b79cff">NODE.JS</text>
+    <rect x="240" y="296" width="124" height="30" rx="15" fill="none" stroke="#ff2bd6" stroke-opacity=".7"/><text x="302" y="315" text-anchor="middle" fill="#ff7ad9">POSTGRESQL</text>
+    <text x="556" y="316" text-anchor="end" fill="#00f0ff" font-size="14">01</text>
+  </g>
+</g>
+
+<!-- ============ 02 NEXORA ============ -->
+<g class="card" style="animation-delay:.45s">
+  <rect x="608" y="64" width="584" height="142" rx="16" fill="url(#cardbg)"/>
+  <rect x="608" y="64" width="584" height="142" rx="16" fill="url(#dots)"/>
+  <rect class="halo" x="608" y="64" width="584" height="142" rx="16" fill="none" stroke="#ff2bd6" stroke-width="3" filter="url(#glow)" opacity=".4" style="animation-delay:-1.3s"/>
+  <rect x="608" y="64" width="584" height="142" rx="16" fill="none" stroke="#4a2150" stroke-width="1.5"/>
+  <rect class="run" pathLength="1" x="608" y="64" width="584" height="142" rx="16" fill="none" stroke="#ff2bd6" stroke-width="2.5" stroke-linecap="round" style="animation-delay:-1.7s"/>
+  <text class="m" x="632" y="94" fill="#ff2bd6" font-size="12" font-weight="700" letter-spacing="2">02 // PRODUTIVIDADE</text>
+  <text class="s" x="632" y="136" fill="#f7f0ff" font-size="32" font-weight="800">Nexora</text>
+  <g class="s" fill="#b9acd6" font-size="15"><text x="632" y="162">Sistema full stack de gerenciamento</text><text x="632" y="182">de tarefas, prioridades e prazos.</text></g>
+  <g class="m" font-size="11" font-weight="700" letter-spacing="1" text-anchor="end">
+    <text x="1168" y="94" fill="#ff7ad9">NODE.JS</text><text x="1168" y="114" fill="#ff7ad9">EXPRESS</text><text x="1168" y="134" fill="#ff7ad9">POSTGRESQL</text>
+    <text x="1168" y="188" fill="#ff2bd6" font-size="14">02</text>
+  </g>
+</g>
+
+<!-- ============ 03 WEATHERLY ============ -->
+<g class="card" style="animation-delay:.65s">
+  <rect x="608" y="222" width="584" height="142" rx="16" fill="url(#cardbg)"/>
+  <rect x="608" y="222" width="584" height="142" rx="16" fill="url(#dots)"/>
+  <rect class="halo" x="608" y="222" width="584" height="142" rx="16" fill="none" stroke="#8b5cff" stroke-width="3" filter="url(#glow)" opacity=".4" style="animation-delay:-2.6s"/>
+  <rect x="608" y="222" width="584" height="142" rx="16" fill="none" stroke="#33276b" stroke-width="1.5"/>
+  <rect class="run" pathLength="1" x="608" y="222" width="584" height="142" rx="16" fill="none" stroke="#8b5cff" stroke-width="2.5" stroke-linecap="round" style="animation-delay:-3.4s"/>
+  <text class="m" x="632" y="252" fill="#a98bff" font-size="12" font-weight="700" letter-spacing="2">03 // CLIMA &amp; DADOS</text>
+  <text class="s" x="632" y="294" fill="#f7f0ff" font-size="32" font-weight="800">Weatherly</text>
+  <g class="s" fill="#b9acd6" font-size="15"><text x="632" y="320">Dashboard meteorológico com dados</text><text x="632" y="340">em tempo real e previsão de 5 dias.</text></g>
+  <g class="m" font-size="11" font-weight="700" letter-spacing="1" text-anchor="end">
+    <text x="1168" y="252" fill="#b79cff">HTML</text><text x="1168" y="272" fill="#b79cff">CSS</text><text x="1168" y="292" fill="#b79cff">JAVASCRIPT</text>
+    <text x="1168" y="346" fill="#a98bff" font-size="14">03</text>
+  </g>
+</g>
+</svg>
